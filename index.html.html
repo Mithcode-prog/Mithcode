@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Workout Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.30.0/fonts/tabler-icons.min.css">
+</head>
+<body>
+
+<style>
+:root {
+  --bg-base: #0a0a0f;
+  --bg-card: #111118;
+  --bg-card2: #16161f;
+  --bg-input: #0e0e16;
+  --accent: #7c6aff;
+  --accent-glow: rgba(124, 106, 255, 0.35);
+  --accent-dim: #4a3faa;
+  --green: #00d68f;
+  --green-dim: #00402a;
+  --amber: #ffab40;
+  --amber-dim: #3d2800;
+  --border: rgba(255,255,255,0.07);
+  --border-accent: rgba(124,106,255,0.4);
+  --text-1: #f0f0ff;
+  --text-2: #8888aa;
+  --text-3: #55556a;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --radius-xl: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  /* Legacy variable compatibility */
+  --color-background-primary: var(--bg-base);
+  --color-background-secondary: var(--bg-card);
+  --color-border-tertiary: var(--border);
+  --color-text-primary: var(--text-1);
+  --color-text-secondary: var(--text-2);
+  --border-radius-lg: var(--radius-xl);
+  --border-radius-md: var(--radius-md);
+  --font-sans: var(--font-body);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg-base);
+  font-family: var(--font-body);
+  color: var(--text-1);
+  min-height: 100vh;
+}
+
+/* Subtle grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.5;
+}
+
+.app {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg-base);
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ── NAV ────────────────────────────────────── */
+.nav {
+  display: flex;
+  background: rgba(10,10,15,0.95);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(16px);
+}
+
+.nav-btn {
+  flex: 1;
+  padding: 12px 4px 10px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s;
+  position: relative;
+}
+
+.nav-btn.active {
+  color: var(--accent);
+}
+
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 20%; right: 20%;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.nav-btn i { font-size: 19px; }
+
+/* ── SCREENS ─────────────────────────────────── */
+.screen { display: none; padding: 20px 16px 32px; }
+.screen.active { display: block; }
+
+/* ── WEEK HEADER ─────────────────────────────── */
+.week-header {
+  background: linear-gradient(135deg, #1a1530 0%, #120e2a 60%, #0f1420 100%);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  color: white;
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.week-header::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(124,106,255,0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.week-badge {
+  font-size: 10px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(124,106,255,0.2);
+  border: 1px solid rgba(124,106,255,0.35);
+  color: #b0a4ff;
+  padding: 3px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+.week-title {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+
+.week-subtitle {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-top: 4px;
+}
+
+.progress-bar {
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  height: 5px;
+  margin-top: 14px;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, var(--accent), #a594ff);
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.progress-text {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 5px;
+  letter-spacing: 0.02em;
+}
+
+/* ── INFO PILLS ───────────────────────────────── */
+.info-row { display: flex; gap: 8px; margin-bottom: 18px; }
+
+.info-pill {
+  flex: 1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 10px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+
+.info-pill:hover { border-color: var(--border-accent); }
+
+.info-pill .p-val {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+}
+
+.info-pill .p-lab {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 3px;
+  letter-spacing: 0.02em;
+}
+
+/* ── SECTION TITLE ───────────────────────────── */
+.section-title {
+  font-family: var(--font-head);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 12px;
+}
+
+/* ── SESSION CARDS ───────────────────────────── */
+.session-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.session-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.session-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.session-card:hover {
+  border-color: var(--border-accent);
+  background: var(--bg-card2);
+  transform: translateY(-1px);
+}
+
+.session-card:hover::before { opacity: 1; }
+
+.session-card.done {
+  border-color: rgba(0,214,143,0.4);
+  background: rgba(0,64,42,0.25);
+}
+
+.session-card.done::before {
+  background: linear-gradient(90deg, var(--green), transparent);
+  opacity: 1;
+}
+
+.session-card .s-icon {
+  font-size: 22px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.session-card.done .s-icon { color: var(--green); }
+
+.session-card .s-title {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.session-card .s-sub {
+  font-size: 11px;
+  color: var(--text-2);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.session-card .s-status {
+  font-size: 11px;
+  color: var(--green);
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+/* ── WEEK DETAIL CARD ────────────────────────── */
+.week-detail {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.week-detail h3 {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-1);
+}
+
+.week-detail p {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.65;
+}
+
+.week-detail strong { color: var(--text-1); font-weight: 600; }
+
+/* ── WEEK SELECTOR ───────────────────────────── */
+.week-selector {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 18px;
+  scrollbar-width: none;
+}
+.week-selector::-webkit-scrollbar { display: none; }
+
+.week-pill {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-2);
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.week-pill:hover { border-color: var(--border-accent); color: var(--text-1); }
+.week-pill.active { background: var(--accent); border-color: var(--accent); color: white; box-shadow: 0 0 14px var(--accent-glow); }
+.week-pill.deload { border-color: rgba(0,214,143,0.3); }
+.week-pill.deload.active { background: var(--green); border-color: var(--green); box-shadow: 0 0 14px rgba(0,214,143,0.3); }
+
+/* ── EXERCISE CARDS ──────────────────────────── */
+.exercise-list { display: flex; flex-direction: column; gap: 10px; }
+
+.ex-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.ex-header { display: flex; justify-content: space-between; align-items: flex-start; }
+
+.ex-name {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+  flex: 1;
+  padding-right: 10px;
+  line-height: 1.3;
+}
+
+.ex-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.badge-compound { background: rgba(124,106,255,0.15); color: #b0a4ff; border: 1px solid rgba(124,106,255,0.25); }
+.badge-iso { background: rgba(0,214,143,0.12); color: #00d68f; border: 1px solid rgba(0,214,143,0.2); }
+.badge-cluster { background: rgba(255,171,64,0.12); color: #ffab40; border: 1px solid rgba(255,171,64,0.2); }
+
+.ex-meta { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+.meta-chip {
+  font-size: 11px;
+  color: var(--text-2);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 9px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.meta-chip i { font-size: 12px; }
+
+/* ── LOG SECTION ─────────────────────────────── */
+.log-section {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.series-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.series-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+  width: 50px;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.weight-input, .reps-input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: var(--font-body);
+  background: var(--bg-input);
+  color: var(--text-1);
+  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.weight-input { flex: 1; }
+.reps-input { width: 60px; }
+
+.weight-input:focus, .reps-input:focus {
+  outline: none;
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 3px rgba(124,106,255,0.12);
+}
+
+.check-btn {
+  width: 32px; height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-input);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font-size: 16px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.check-btn:hover { border-color: var(--accent); color: var(--accent); }
+.check-btn.done { background: var(--green); border-color: var(--green); color: #002918; box-shadow: 0 0 10px rgba(0,214,143,0.3); }
+
+.rest-badge {
+  font-size: 11px;
+  color: var(--amber);
+  background: rgba(255,171,64,0.1);
+  border: 1px solid rgba(255,171,64,0.2);
+  padding: 3px 9px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── BUTTONS ─────────────────────────────────── */
+.start-btn {
+  width: 100%;
+  padding: 15px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+  box-shadow: 0 4px 20px rgba(124,106,255,0.3);
+}
+
+.start-btn:hover {
+  background: #6a59ee;
+  box-shadow: 0 6px 28px rgba(124,106,255,0.45);
+  transform: translateY(-1px);
+}
+
+.start-btn:active { transform: translateY(0); }
+.start-btn i { font-size: 18px; }
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 16px;
+  background: none;
+  border: none;
+  padding: 0;
+  transition: opacity 0.2s;
+}
+.back-btn:hover { opacity: 0.75; }
+
+/* ── STATS ───────────────────────────────────── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  transition: border-color 0.2s;
+}
+
+.stat-card:hover { border-color: var(--border-accent); }
+
+.stat-val {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -0.03em;
+}
+
+.stat-lab {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 3px;
+}
+
+.stat-trend {
+  font-size: 11px;
+  color: var(--green);
+  margin-top: 5px;
+  font-weight: 500;
+}
+
+/* ── CHART ───────────────────────────────────── */
+.chart-area {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.chart-title {
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 12px;
+  color: var(--text-1);
+}
+
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 90px;
+}
+
+.bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.bar {
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+  transition: height 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+.bar-label {
+  font-size: 10px;
+  color: var(--text-3);
+  letter-spacing: 0.03em;
+}
+
+/* ── HISTORY ─────────────────────────────────── */
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+
+.hist-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: border-color 0.2s;
+}
+
+.hist-item:hover { border-color: var(--border-accent); }
+
+.hist-left .h-title {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.hist-left .h-date {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 3px;
+}
+
+.hist-right { text-align: right; }
+
+.hist-right .h-vol {
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.hist-right .h-exs {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 3px;
+}
+
+/* ── PLAN / TIERS ────────────────────────────── */
+.tier-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.tier-badge {
+  padding: 5px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.tier3 { background: rgba(124,106,255,0.15); color: #b0a4ff; border: 1px solid rgba(124,106,255,0.25); }
+.tier2 { background: rgba(0,214,143,0.12); color: #00d68f; border: 1px solid rgba(0,214,143,0.2); }
+
+/* ── TIMER ───────────────────────────────────── */
+.timer-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.timer-text {
+  font-size: 13px;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timer-val {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 52px;
+  letter-spacing: 0.05em;
+}
+
+.timer-start {
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.timer-start:hover { background: #6a59ee; }
+
+/* ── SCROLLBAR ───────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ── MOBILE ──────────────────────────────────── */
+@media (max-width: 480px) {
+  .app { border-radius: 0; min-height: 100dvh; }
+
+  .screen { padding: 14px 12px 80px; }
+
+  .nav { position: fixed; bottom: 0; top: auto; left: 0; right: 0;
+    border-bottom: none; border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 200; }
+
+  .nav-btn { padding: 10px 4px 8px; font-size: 9px; gap: 3px; }
+  .nav-btn i { font-size: 18px; }
+  .nav-btn.active::after { bottom: auto; top: 0; border-radius: 0 0 2px 2px; }
+
+  .week-title { font-size: 19px; }
+  .info-pill .p-val { font-size: 18px; }
+  .info-pill .p-lab { font-size: 10px; }
+  .info-pill { padding: 12px 6px; }
+
+  .session-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .session-card { padding: 12px 10px; }
+  .session-card .s-title { font-size: 13px; }
+  .session-card .s-sub { font-size: 10px; }
+
+  .stat-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-val { font-size: 22px; }
+
+  .week-selector { padding-bottom: 4px; }
+
+  .series-row { gap: 6px; }
+  .series-label { width: 42px; font-size: 11px; }
+  .weight-input { font-size: 13px; padding: 7px 6px; }
+  .reps-input { width: 52px; font-size: 13px; padding: 7px 6px; }
+  .check-btn { width: 30px; height: 30px; }
+
+  .ex-name { font-size: 13px; }
+  .start-btn { padding: 14px; font-size: 14px; }
+
+  /* Prevent zoom on input focus on iOS */
+  input { font-size: 16px !important; }
+}
+</style>
+
+<div class="app">
+  <div class="nav">
+    <button class="nav-btn active" onclick="showScreen('home')" id="nav-home">
+      <i class="ti ti-home" aria-hidden="true"></i>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-btn" onclick="showScreen('workout')" id="nav-workout">
+      <i class="ti ti-barbell" aria-hidden="true"></i>
+      <span>Entreno</span>
+    </button>
+    <button class="nav-btn" onclick="showScreen('progress')" id="nav-progress">
+      <i class="ti ti-chart-bar" aria-hidden="true"></i>
+      <span>Progreso</span>
+    </button>
+    <button class="nav-btn" onclick="showScreen('history')" id="nav-history">
+      <i class="ti ti-history" aria-hidden="true"></i>
+      <span>Historial</span>
+    </button>
+    <button class="nav-btn" onclick="showScreen('plan')" id="nav-plan">
+      <i class="ti ti-calendar" aria-hidden="true"></i>
+      <span>Plan</span>
+    </button>
+  </div>
+
+  <div id="screen-home" class="screen active">
+    <div class="week-header">
+      <span class="week-badge">Semana actual</span>
+      <div class="week-title" id="home-week-title">Semana 1 — Base</div>
+      <div class="week-subtitle" id="home-week-sub">Entrada controlada · Foco en técnica</div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width: 14%"></div></div>
+      <div class="progress-text" id="prog-text">1 de 7 semanas</div>
+    </div>
+
+    <div class="info-row">
+      <div class="info-pill"><div class="p-val" id="home-series">1</div><div class="p-lab">Series/ejercicio</div></div>
+      <div class="info-pill"><div class="p-val">~18</div><div class="p-lab">Series totales/sem</div></div>
+      <div class="info-pill"><div class="p-val" id="home-rir">2–3</div><div class="p-lab">RIR objetivo</div></div>
+    </div>
+
+    <p class="section-title">Sesiones de esta semana</p>
+    <div class="session-grid">
+      <div class="session-card" onclick="launchSession('S1','Straight')">
+        <div class="s-icon"><i class="ti ti-arrow-up" aria-hidden="true"></i></div>
+        <div class="s-title">Superior 1</div>
+        <div class="s-sub">Straight · 60–75 min</div>
+        <div class="s-sub">Espalda · Pecho · Hombros · Tríceps</div>
+      </div>
+      <div class="session-card" onclick="launchSession('I1','Straight')">
+        <div class="s-icon"><i class="ti ti-arrow-down" aria-hidden="true"></i></div>
+        <div class="s-title">Inferior 1</div>
+        <div class="s-sub">Straight · 70–80 min</div>
+        <div class="s-sub">Cuadriceps · Femoral · Bíceps</div>
+      </div>
+      <div class="session-card" onclick="launchSession('S2','Cluster')">
+        <div class="s-icon"><i class="ti ti-arrow-up" aria-hidden="true"></i></div>
+        <div class="s-title">Superior 2</div>
+        <div class="s-sub">Cluster · 65–80 min</div>
+        <div class="s-sub">Espalda · Pecho · Hombros · Bíceps</div>
+      </div>
+      <div class="session-card" onclick="launchSession('I2','Cluster')">
+        <div class="s-icon"><i class="ti ti-arrow-down" aria-hidden="true"></i></div>
+        <div class="s-title">Inferior 2</div>
+        <div class="s-sub">Cluster · 65–75 min</div>
+        <div class="s-sub">Cuadriceps · Femoral · Glúteos</div>
+      </div>
+    </div>
+
+    <div class="week-detail">
+      <h3 id="week-tip-title">💡 Semana 1 — Base</h3>
+      <p id="week-tip-text">Llega cerca del fallo pero no al fallo: deja 2–3 repeticiones en reserva (RIR 2–3). Anota los pesos usados — esos números son tu referencia para toda la periodización.</p>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-top: 4px;">
+      <button style="flex:1; padding:11px; border: 1px solid var(--border-accent); background: transparent; color: var(--accent); border-radius: var(--radius-md); font-size: 13px; font-weight:500; font-family: var(--font-body); cursor: pointer;" onclick="changeWeek(-1)">← Semana anterior</button>
+      <button style="flex:1; padding:11px; border: 1px solid var(--border-accent); background: transparent; color: var(--accent); border-radius: var(--radius-md); font-size: 13px; font-weight:500; font-family: var(--font-body); cursor: pointer;" onclick="changeWeek(1)">Próxima semana →</button>
+    </div>
+  </div>
+
+  <div id="screen-workout" class="screen">
+    <div id="session-picker">
+      <p style="font-family: var(--font-head); font-size: 18px; font-weight: 800; margin-bottom: 4px; color: var(--text-1); letter-spacing:-0.02em;">Iniciar sesión</p>
+      <p style="font-size: 13px; color: var(--text-2); margin-bottom: 16px;">Seleccioná el entrenamiento de hoy</p>
+
+      <div class="week-selector" id="ws-selector"></div>
+
+      <p class="section-title" style="margin-top:14px">Seleccioná sesión</p>
+      <div class="session-grid">
+        <div class="session-card" onclick="openSession('S1','Straight')">
+          <div class="s-icon"><i class="ti ti-arrow-up" aria-hidden="true"></i></div>
+          <div class="s-title">Superior 1</div>
+          <div class="s-sub">Straight</div>
+        </div>
+        <div class="session-card" onclick="openSession('I1','Straight')">
+          <div class="s-icon"><i class="ti ti-arrow-down" aria-hidden="true"></i></div>
+          <div class="s-title">Inferior 1</div>
+          <div class="s-sub">Straight</div>
+        </div>
+        <div class="session-card" onclick="openSession('S2','Cluster')">
+          <div class="s-icon"><i class="ti ti-arrow-up" aria-hidden="true"></i></div>
+          <div class="s-title">Superior 2</div>
+          <div class="s-sub">Cluster</div>
+        </div>
+        <div class="session-card" onclick="openSession('I2','Cluster')">
+          <div class="s-icon"><i class="ti ti-arrow-down" aria-hidden="true"></i></div>
+          <div class="s-title">Inferior 2</div>
+          <div class="s-sub">Cluster</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="active-session" style="display:none">
+      <button class="back-btn" onclick="closeSession()"><i class="ti ti-arrow-left" aria-hidden="true"></i> Volver</button>
+      <div id="session-title-bar" style="margin-bottom: 12px;">
+        <div style="font-family: var(--font-head); font-size: 18px; font-weight: 800; color: var(--text-1); letter-spacing:-0.02em;" id="sess-title"></div>
+        <div style="font-size: 12px; color: var(--text-2); margin-top: 3px;" id="sess-meta"></div>
+      </div>
+
+      <div class="timer-bar">
+        <div class="timer-text"><i class="ti ti-clock" aria-hidden="true"></i> Tiempo transcurrido</div>
+        <div style="display:flex; align-items:center; gap: 8px;">
+          <div class="timer-val" id="sess-timer">00:00</div>
+          <button class="timer-start" id="timer-btn" onclick="toggleTimer()">Iniciar</button>
+        </div>
+      </div>
+
+      <div class="exercise-list" id="exercise-list"></div>
+
+      <button class="start-btn" onclick="finishSession()" style="margin-top: 16px;">
+        <i class="ti ti-check" aria-hidden="true"></i> Finalizar sesión
+      </button>
+    </div>
+  </div>
+
+  <div id="screen-progress" class="screen">
+    <p style="font-family: var(--font-head); font-size: 20px; font-weight: 800; margin-bottom: 16px; color: var(--text-1); letter-spacing:-0.02em;">Tu progreso</p>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val" id="p-sessions">0</div><div class="stat-lab">Sesiones completadas</div><div class="stat-trend" id="p-streak">— racha</div></div>
+      <div class="stat-card"><div class="stat-val" id="p-volume">0 t</div><div class="stat-lab">Volumen total</div><div class="stat-trend">↑ acumulado</div></div>
+      <div class="stat-card"><div class="stat-val" id="p-week">S1</div><div class="stat-lab">Semana actual</div><div class="stat-trend" id="p-phase">Base</div></div>
+      <div class="stat-card"><div class="stat-val" id="p-exs">0</div><div class="stat-lab">Ejercicios registrados</div><div class="stat-trend">con carga</div></div>
+    </div>
+
+    <div class="chart-area">
+      <div class="chart-title">Volumen por semana (series totales)</div>
+      <div class="bar-chart" id="vol-chart"></div>
+    </div>
+
+    <p class="section-title">Récords personales</p>
+    <div id="records-list" class="exercise-list"></div>
+  </div>
+
+  <div id="screen-history" class="screen">
+    <p style="font-size: 16px; font-weight: 500; margin-bottom: 14px; color: var(--color-text-primary);">Historial de entrenamientos</p>
+    <div class="history-list" id="history-list">
+      <div style="text-align: center; padding: 40px 0; color: var(--color-text-secondary); font-size: 14px;">
+        <i class="ti ti-history" style="font-size: 40px; display: block; margin-bottom: 8px;" aria-hidden="true"></i>
+        Aún no hay sesiones registradas.<br>¡Comenzá tu primer entrenamiento!
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-plan" class="screen">
+    <p style="font-family: var(--font-head); font-size: 20px; font-weight: 800; margin-bottom: 4px; color: var(--text-1); letter-spacing:-0.02em;">Plan — 7 Semanas</p>
+    <p style="font-size: 13px; color: var(--text-2); margin-bottom: 16px;">Upper/Lower · Straight + Cluster · Hipertrofia</p>
+
+    <p class="section-title">Grupos musculares</p>
+    <div class="tier-row">
+      <span class="tier-badge tier3">Espalda Tier 3</span>
+      <span class="tier-badge tier3">Cuádriceps Tier 3</span>
+      <span class="tier-badge tier3">Femoral Tier 3</span>
+      <span class="tier-badge tier2">Pecho Tier 2</span>
+      <span class="tier-badge tier2">Hombros Tier 2</span>
+      <span class="tier-badge tier2">Bíceps Tier 2</span>
+      <span class="tier-badge tier2">Tríceps Tier 2</span>
+      <span class="tier-badge tier2">Glúteos Tier 2</span>
+      <span class="tier-badge tier2">Pantorrillas Tier 2</span>
+    </div>
+
+    <p class="section-title">Progresión semanal</p>
+    <div id="plan-weeks"></div>
+
+    <p class="section-title" style="margin-top: 16px;">Reglas de progresión de carga</p>
+    <div class="week-detail">
+      <p>Compuestos (Sentadilla, Jalón, Peso Muerto, Press): sube <strong>2,5 kg</strong> al completar el rango máximo en todas las series.<br><br>Aisladores (Extensión, Curl, Laterales): sube <strong>1,25–2,5 kg</strong>.<br><br>Si no completás el mínimo del rango, mantené el peso. Nunca bajes el peso salvo molestia física.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const WEEKS = [
+  { name: "Base", phase: "Entrada controlada", tier3: 1, tier2: 1, total: 18, rir: "2–3", rotation: "S1 Str / I1 Str / S2 Cl / I2 Cl", tip: "Llega cerca del fallo pero no al fallo: deja 2–3 reps en reserva (RIR 2–3). Anotá los pesos — son tu referencia para todo el ciclo." },
+  { name: "Build 1", phase: "Primeros aumentos Tier 3", tier3: 2, tier2: 1, total: 26, rir: "1–2", rotation: "S2 Str / I2 Str / S1 Cl / I1 Cl", tip: "Los grupos Tier 3 (espalda, cuádriceps, femoral) hacen 2 series cada uno. RIR 1–2: acercate más al fallo ahora que conocés los ejercicios." },
+  { name: "Build 2", phase: "Volumen completo en todos", tier3: 2, tier2: 2, total: 30, rir: "1–2", rotation: "S1 Str / I1 Str / S2 Cl / I2 Cl", tip: "Primera semana con volumen completo en todos los grupos. La fatiga acumulada puede sentirse al final. Priorizá la calidad de ejecución." },
+  { name: "Overload 1", phase: "Máximo Tier 3 — ir al fallo", tier3: 3, tier2: 2, total: 40, rir: "0–1", rotation: "S2 Str / I2 Str / S1 Cl / I1 Cl", tip: "Primera semana de verdad alta. RIR 0–1: vas al fallo o muy cerca. Dormí 7–9 horas, la hipertrofia ocurre en la recuperación." },
+  { name: "Overload 2", phase: "Carga acumulada alta", tier3: 3, tier2: 2, total: 40, rir: "0–1", rotation: "S1 Str / I1 Str / S2 Cl / I2 Cl", tip: "Segunda semana en el máximo de volumen. No intentes subir pesos que no podés controlar. Mantené tensión mecánica con calidad." },
+  { name: "Peak Week", phase: "Mayor estímulo del ciclo", tier3: 3, tier2: 2, total: 40, rir: "0", rotation: "S2 Str / I2 Str / S1 Cl / I1 Cl", tip: "Todo el trabajo anterior llega acá. Fallo real en series compuestas Tier 3. Nutrición: no es momento de déficit calórico." },
+  { name: "Deload", phase: "Recuperación activa", tier3: 1, tier2: 1, total: 18, rir: "2–3", rotation: "S1 Str / I1 Str / S2 Cl / I2 Cl", tip: "Mismos ejercicios, mismos pesos, menos series. La supercompensación ocurre durante y después del Deload.", deload: true }
+];
+
+const SESSIONS = {
+  S1: {
+    title: "Superior 1 — Straight",
+    meta: "Espalda (Tier 3) + Pecho + Hombros + Tríceps · 60–75 min",
+    exercises: [
+      { name: "Jalón en Polea Agarre Martillo con Overdrive", type: "compound", reps: "4–6", rest: "2–3 min", tier: 3 },
+      { name: "Jalón al Pecho Agarre Muy Abierto", type: "compound", reps: "4–6", rest: "2–3 min", tier: 3 },
+      { name: "Remo Pecho Apoyado Prono (Seal Row)", type: "compound", reps: "4–6", rest: "2–3 min", tier: 3 },
+      { name: "Aperturas en Máquina con Overdrive", type: "iso", reps: "5–9", rest: "90 seg", tier: 2 },
+      { name: "Press en Máquina Agarre Neutro", type: "compound", reps: "4–6", rest: "2–3 min", tier: 2 },
+      { name: "Press Militar Mancuernas Agarre Neutro", type: "compound", reps: "4–6", rest: "2–3 min", tier: 2 },
+      { name: "Elevaciones Laterales con Mancuernas", type: "iso", reps: "5–9", rest: "90 seg", tier: 2 },
+      { name: "Tríceps en Máquina o Polea", type: "iso", reps: "5–9", rest: "90 seg", tier: 2 }
+    ]
+  },
+  I1: {
+    title: "Inferior 1 — Straight",
+    meta: "Cuádriceps + Femoral (Tier 3) + Glúteos + Pantorrillas + Bíceps · 70–80 min",
+    exercises: [
+      { name: "Sentadilla Péndulo (Pendulum Squat)", type: "compound", reps: "4–6", rest: "2–3 min", tier: 3 },
+      { name: "Prensa Horizontal Unilateral", type: "compound", reps: "4–6", rest: "2–3 min", tier: 3 },
+      { name: "Extensión de Cuádriceps en Máquina", type: "iso", reps: "5–9", rest: "90 seg", tier: 3 },
+      { name: "Curl de Femoral Sentado en Máquina", type: "iso", reps: "5–9", rest: "90 seg", tier: 3 },
+      { name: "Peso Muerto Rumano (Stiff)", type: "compound", reps: "4–6", rest: "2–3 min", tier: 3 },
+      { name: "Curl de Femoral Tumbado en Máquina", type: "iso", reps: "5–9", rest: "90 seg", tier: 3 },
+      { name: "Elevación de Pantorrillas de Pie", type: "iso", reps: "5–9", rest: "90 seg", tier: 2 },
+      { name: "Abductora en Máquina (Glúteo Medio)", type: "iso", reps: "5–9", rest: "90 seg", tier: 2 },
+      { name: "Curl de Bíceps Martillo Pulgar Arriba", type: "iso", reps: "5–9", rest: "90 seg", tier: 2 }
+    ]
+  },
+  S2: {
+    title: "Superior 2 — Cluster",
+    meta: "Espalda (Tier 3) + Pecho + Hombros + Bíceps · 65–80 min",
+    exercises: [
+      { name: "Jalón en Polea Agarre Martillo con Overdrive", type: "compound", reps: "4–6", rest: "3 min", tier: 3, cluster: true },
+      { name: "Jalón al Pecho Agarre Muy Abierto", type: "compound", reps: "4–6", rest: "3 min", tier: 3, cluster: true },
+      { name: "Remo Pecho Apoyado Prono (Seal Row)", type: "compound", reps: "4–6", rest: "3 min", tier: 3, cluster: true },
+      { name: "Aperturas en Máquina con Overdrive", type: "iso", reps: "5–9", rest: "3 min", tier: 2, cluster: true },
+      { name: "Press en Máquina Agarre Neutro", type: "compound", reps: "4–6", rest: "3 min", tier: 2, cluster: true },
+      { name: "Press Militar Mancuernas Agarre Neutro", type: "compound", reps: "4–6", rest: "3 min", tier: 2, cluster: true },
+      { name: "Elevaciones Laterales con Mancuernas", type: "iso", reps: "5–9", rest: "3 min", tier: 2, cluster: true },
+      { name: "Curl de Bíceps Directo o Alternado", type: "iso", reps: "5–9", rest: "3 min", tier: 2, cluster: true }
+    ]
+  },
+  I2: {
+    title: "Inferior 2 — Cluster",
+    meta: "Cuádriceps + Femoral (Tier 3) + Glúteos + Pantorrillas · 65–75 min",
+    exercises: [
+      { name: "Sentadilla Péndulo (Pendulum Squat)", type: "compound", reps: "4–6", rest: "3 min", tier: 3, cluster: true },
+      { name: "Prensa Horizontal Unilateral", type: "compound", reps: "4–6", rest: "3 min", tier: 3, cluster: true },
+      { name: "Extensión de Cuádriceps en Máquina", type: "iso", reps: "5–9", rest: "3 min", tier: 3, cluster: true },
+      { name: "Curl de Femoral Sentado en Máquina", type: "iso", reps: "5–9", rest: "3 min", tier: 3, cluster: true },
+      { name: "Peso Muerto Rumano (Stiff)", type: "compound", reps: "4–6", rest: "3 min", tier: 3, cluster: true },
+      { name: "Curl de Femoral Tumbado en Máquina", type: "iso", reps: "5–9", rest: "3 min", tier: 3, cluster: true },
+      { name: "Elevación de Pantorrillas de Pie", type: "iso", reps: "5–9", rest: "3 min", tier: 2, cluster: true },
+      { name: "Abductora en Máquina (Glúteo Medio)", type: "iso", reps: "5–9", rest: "3 min", tier: 2, cluster: true }
+    ]
+  }
+};
+
+let state = {
+  currentWeek: 0,
+  history: [],
+  logs: {},
+  records: {},
+  activeSession: null,
+  timerRunning: false,
+  timerStart: null,
+  timerEl: null,
+  timerInterval: null
+};
+
+function getSeriesCount(weekIdx, tier) {
+  const w = WEEKS[weekIdx];
+  return tier === 3 ? w.tier3 : w.tier2;
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'progress') renderProgress();
+  if (name === 'history') renderHistory();
+  if (name === 'plan') renderPlan();
+  if (name === 'workout') renderWeekSelector();
+}
+
+function changeWeek(dir) {
+  state.currentWeek = Math.max(0, Math.min(6, state.currentWeek + dir));
+  renderHome();
+}
+
+function renderHome() {
+  const w = WEEKS[state.currentWeek];
+  document.getElementById('home-week-title').textContent = 'Semana ' + (state.currentWeek + 1) + ' — ' + w.name;
+  document.getElementById('home-week-sub').textContent = w.phase;
+  document.getElementById('prog-fill').style.width = (((state.currentWeek + 1) / 7) * 100) + '%';
+  document.getElementById('prog-text').textContent = (state.currentWeek + 1) + ' de 7 semanas';
+  document.getElementById('home-series').textContent = w.tier3;
+  document.getElementById('home-rir').textContent = w.rir;
+  document.getElementById('week-tip-title').textContent = '💡 Semana ' + (state.currentWeek + 1) + ' — ' + w.name;
+  document.getElementById('week-tip-text').textContent = w.tip;
+}
+
+function renderWeekSelector() {
+  const sel = document.getElementById('ws-selector');
+  sel.innerHTML = '';
+  WEEKS.forEach((w, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'week-pill' + (i === state.currentWeek ? ' active' : '') + (w.deload ? ' deload' : '');
+    btn.textContent = 'S' + (i + 1) + ' ' + w.name;
+    btn.onclick = () => { state.currentWeek = i; renderWeekSelector(); renderHome(); };
+    sel.appendChild(btn);
+  });
+}
+
+function launchSession(sess, method) {
+  showScreen('workout');
+  setTimeout(() => openSession(sess, method), 100);
+}
+
+function openSession(sess, method) {
+  state.activeSession = sess;
+  document.getElementById('session-picker').style.display = 'none';
+  document.getElementById('active-session').style.display = 'block';
+  const sdata = SESSIONS[sess];
+  document.getElementById('sess-title').textContent = sdata.title;
+  document.getElementById('sess-meta').textContent = 'Semana ' + (state.currentWeek + 1) + ' · ' + sdata.meta;
+  renderExerciseList(sess);
+  resetTimer();
+}
+
+function closeSession() {
+  document.getElementById('session-picker').style.display = 'block';
+  document.getElementById('active-session').style.display = 'none';
+  stopTimer();
+  renderWeekSelector();
+}
+
+function renderExerciseList(sess) {
+  const sdata = SESSIONS[sess];
+  const w = WEEKS[state.currentWeek];
+  const el = document.getElementById('exercise-list');
+  el.innerHTML = '';
+  sdata.exercises.forEach((ex, ei) => {
+    const series = getSeriesCount(state.currentWeek, ex.tier);
+    const logKey = sess + '_' + state.currentWeek + '_' + ei;
+    if (!state.logs[logKey]) state.logs[logKey] = [];
+    const card = document.createElement('div');
+    card.className = 'ex-card';
+    let badgeClass = ex.cluster ? 'badge-cluster' : (ex.type === 'compound' ? 'badge-compound' : 'badge-iso');
+    let badgeText = ex.cluster ? 'Cluster' : (ex.type === 'compound' ? 'Compuesto' : 'Aislador');
+    let seriesRows = '';
+    for (let s = 0; s < series; s++) {
+      const log = state.logs[logKey][s] || { kg: '', reps: '', done: false };
+      seriesRows += `<div class="series-row">
+        <div class="series-label">Serie ${s + 1}</div>
+        <input class="weight-input" type="number" placeholder="kg" value="${log.kg}" oninput="saveLog('${logKey}',${s},'kg',this.value)" step="2.5" min="0">
+        <input class="reps-input" type="number" placeholder="reps" value="${log.reps}" oninput="saveLog('${logKey}',${s},'reps',this.value)" min="0" max="20">
+        <button class="check-btn ${log.done ? 'done' : ''}" id="chk-${logKey}-${s}" onclick="toggleDone('${logKey}',${s},'${ex.name}',this)">
+          <i class="ti ti-check" aria-hidden="true"></i>
+        </button>
+      </div>`;
+    }
+    card.innerHTML = `
+      <div class="ex-header">
+        <div class="ex-name">${ex.name}</div>
+        <span class="ex-badge ${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="ex-meta">
+        <div class="meta-chip"><i class="ti ti-repeat" aria-hidden="true"></i>${series} × ${ex.reps} reps</div>
+        <div class="meta-chip"><i class="ti ti-clock" aria-hidden="true"></i>${ex.rest}</div>
+        <div class="meta-chip" style="color: ${ex.tier === 3 ? '#534AB7' : '#0F6E56'}; border-color: ${ex.tier === 3 ? '#534AB7' : '#1D9E75'};">Tier ${ex.tier}</div>
+        ${ex.cluster ? '<div class="meta-chip" style="color:#854F0B;border-color:#EF9F27;">Micropausa 10–15s</div>' : ''}
+      </div>
+      <div class="log-section">${seriesRows}</div>
+    `;
+    el.appendChild(card);
+  });
+}
+
+function saveLog(key, idx, field, val) {
+  if (!state.logs[key]) state.logs[key] = [];
+  if (!state.logs[key][idx]) state.logs[key][idx] = { kg: '', reps: '', done: false };
+  state.logs[key][idx][field] = val;
+  updateRecords(key, idx);
+}
+
+function updateRecords(key, idx) {
+  const log = state.logs[key][idx];
+  if (log && log.kg && log.reps) {
+    const parts = key.split('_');
+    const sess = parts[0] + '_' + parts[1];
+    const exIdx = parseInt(parts[2]);
+    const sdata = SESSIONS[parts[0]];
+    if (sdata && sdata.exercises[exIdx]) {
+      const exName = sdata.exercises[exIdx].name;
+      const vol = parseFloat(log.kg) * parseInt(log.reps);
+      if (!state.records[exName] || vol > state.records[exName].vol) {
+        state.records[exName] = { kg: log.kg, reps: log.reps, vol };
+      }
+    }
+  }
+}
+
+function toggleDone(key, idx, name, btn) {
+  if (!state.logs[key]) state.logs[key] = [];
+  if (!state.logs[key][idx]) state.logs[key][idx] = { kg: '', reps: '', done: false };
+  state.logs[key][idx].done = !state.logs[key][idx].done;
+  btn.classList.toggle('done');
+}
+
+function finishSession() {
+  const entry = {
+    sess: state.activeSession,
+    week: state.currentWeek,
+    date: new Date().toLocaleDateString('es-UY', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+    title: SESSIONS[state.activeSession].title,
+    exercises: SESSIONS[state.activeSession].exercises.length,
+    volume: computeVolume(state.activeSession, state.currentWeek)
+  };
+  state.history.unshift(entry);
+  stopTimer();
+  closeSession();
+  showScreen('history');
+}
+
+function computeVolume(sess, week) {
+  let total = 0;
+  const sdata = SESSIONS[sess];
+  sdata.exercises.forEach((ex, ei) => {
+    const logKey = sess + '_' + week + '_' + ei;
+    (state.logs[logKey] || []).forEach(l => {
+      if (l && l.kg && l.reps) total += parseFloat(l.kg) * parseInt(l.reps);
+    });
+  });
+  return Math.round(total);
+}
+
+function renderHistory() {
+  const el = document.getElementById('history-list');
+  if (state.history.length === 0) {
+    el.innerHTML = '<div style="text-align: center; padding: 40px 0; color: var(--text-2); font-size: 14px;"><i class="ti ti-history" style="font-size: 40px; display: block; margin-bottom: 8px;" aria-hidden="true"></i>Aún no hay sesiones registradas.<br>¡Comenzá tu primer entrenamiento!</div>';
+    return;
+  }
+  el.innerHTML = state.history.map(h => `
+    <div class="hist-item">
+      <div class="hist-left">
+        <div class="h-title">${h.title}</div>
+        <div class="h-date"><i class="ti ti-calendar" style="font-size:13px; vertical-align:-1px" aria-hidden="true"></i> ${h.date} · Semana ${h.week + 1}</div>
+      </div>
+      <div class="hist-right">
+        <div class="h-vol">${h.volume > 0 ? h.volume + ' kg' : '—'}</div>
+        <div class="h-exs">${h.exercises} ejercicios</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderProgress() {
+  document.getElementById('p-sessions').textContent = state.history.length;
+  document.getElementById('p-week').textContent = 'S' + (state.currentWeek + 1);
+  document.getElementById('p-phase').textContent = WEEKS[state.currentWeek].name;
+  const recs = Object.keys(state.records).length;
+  document.getElementById('p-exs').textContent = recs;
+  const totalVol = state.history.reduce((a, h) => a + h.volume, 0);
+  document.getElementById('p-volume').textContent = totalVol > 999 ? (totalVol / 1000).toFixed(1) + ' t' : totalVol + ' kg';
+  const streak = state.history.length > 0 ? state.history.length + ' sesiones' : '— racha';
+  document.getElementById('p-streak').textContent = streak;
+
+  const chart = document.getElementById('vol-chart');
+  const weekVols = [18, 26, 30, 40, 40, 40, 18];
+  const maxVol = 40;
+  chart.innerHTML = weekVols.map((v, i) => `
+    <div class="bar-wrap">
+      <div class="bar" style="height: ${Math.round((v / maxVol) * 70)}px; background: ${i === state.currentWeek ? 'var(--accent)' : 'rgba(124,106,255,0.3)'}; opacity: ${i <= state.currentWeek ? 1 : 0.3};"></div>
+      <div class="bar-label">S${i + 1}</div>
+    </div>
+  `).join('');
+
+  const recsList = document.getElementById('records-list');
+  if (Object.keys(state.records).length === 0) {
+    recsList.innerHTML = '<div style="text-align:center; padding:20px; color: var(--text-2); font-size:13px;">Los récords aparecerán aquí cuando registres tus cargas.</div>';
+  } else {
+    recsList.innerHTML = Object.entries(state.records).map(([name, r]) => `
+      <div class="ex-card" style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-size:13px; color:var(--text-1); flex:1;">${name}</div>
+        <div style="text-align:right;">
+          <div style="font-family:var(--font-head); font-size:16px; font-weight:700; color:var(--accent);">${r.kg} kg × ${r.reps}</div>
+          <div style="font-size:11px; color:var(--text-2);">${r.vol} kg volumen</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function renderPlan() {
+  const el = document.getElementById('plan-weeks');
+  el.innerHTML = WEEKS.map((w, i) => `
+    <div class="week-detail" style="${i === state.currentWeek ? 'border: 1px solid var(--border-accent);' : ''}${w.deload ? 'border-color: rgba(0,214,143,0.35);' : ''}">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 style="color:${w.deload ? 'var(--green)' : (i === state.currentWeek ? 'var(--accent)' : 'var(--text-1)')}">Semana ${i + 1} — ${w.name}</h3>
+        <span style="font-size:11px; background:${i === state.currentWeek ? 'rgba(124,106,255,0.15)' : 'var(--bg-input)'}; color:${i === state.currentWeek ? 'var(--accent)' : 'var(--text-3)'}; padding:3px 9px; border-radius:10px; border: 1px solid var(--border);">${i === state.currentWeek ? '← Actual' : '~' + w.total + ' series'}</span>
+      </div>
+      <div style="font-size:12px; color:var(--text-2); margin-bottom:6px;">${w.rotation}</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+        <span class="tier-badge tier3">Tier 3: ${w.tier3} serie${w.tier3 > 1 ? 's' : ''}</span>
+        <span class="tier-badge tier2">Tier 2: ${w.tier2} serie${w.tier2 > 1 ? 's' : ''}</span>
+        <span style="font-size:12px; background:rgba(255,171,64,0.12); color:var(--amber); padding:5px 12px; border-radius:12px; border:1px solid rgba(255,171,64,0.2); font-weight:600;">RIR ${w.rir}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function resetTimer() {
+  stopTimer();
+  document.getElementById('sess-timer').textContent = '00:00';
+  document.getElementById('timer-btn').textContent = 'Iniciar';
+}
+
+function toggleTimer() {
+  if (state.timerRunning) {
+    stopTimer();
+    document.getElementById('timer-btn').textContent = 'Reanudar';
+  } else {
+    state.timerStart = Date.now() - (state.timerElapsed || 0);
+    state.timerRunning = true;
+    document.getElementById('timer-btn').textContent = 'Pausar';
+    state.timerInterval = setInterval(() => {
+      state.timerElapsed = Date.now() - state.timerStart;
+      const secs = Math.floor(state.timerElapsed / 1000);
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      document.getElementById('sess-timer').textContent = m + ':' + s;
+    }, 1000);
+  }
+}
+
+function stopTimer() {
+  state.timerRunning = false;
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.timerElapsed = 0;
+}
+
+renderHome();
+renderWeekSelector();
+</script>
+</body>
+</html>
